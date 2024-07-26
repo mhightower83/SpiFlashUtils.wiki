@@ -42,6 +42,10 @@ resistor to the 3.3V rail and GPIO10. The LED will light when GPIO10 is
 driven LOW. Repeat with another LED and resistor to GPIO9. The Blinky
 sketch will alternately power each LED every 1 second.
 
+   While testing every ESP8266 module I had, I found one that Analyze
+   failed to find a QE bit. That one also failed to work with Blinky
+   where the state of GPIO10 was read and written back to GPIO2.
+
 Pin Name Clarifications and Terms:
 ----------------------------------
 
@@ -375,3 +379,19 @@ Notes, Concerns, and Possible Complications
 
 -  Each Flash Chip vendor of interest, may need individual
    initialization code.
+
+.. raw:: html
+
+   <!--
+   ```
+   Convert to rst with:
+
+   pandoc README.md --from markdown --to rst -s -o Reclaim_GPIO_9_10.rst
+
+   This web site limits conversion per day:
+   https://cloudconvert.com/md-to-rst
+
+   Better - This one ask for donations:
+   https://www.vertopal.com/
+   ```
+   -->
