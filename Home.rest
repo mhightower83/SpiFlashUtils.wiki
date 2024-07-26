@@ -15,6 +15,33 @@ with SPI Mode: “DIO” combined with ``reclaim_GPIO_9_10()``. Boards that
 support, at best, SPI Mode: “DIO” might work with
 ``reclaim_GPIO_9_10()`` as well.
 
+Quick Start, for the Impatient
+------------------------------
+
+Okay, you’re feeling lucky today. Just remember, if this doesn’t work,
+to come back and continue reading.
+
+First, I suggest running the
+`Analyze <https://github.com/mhightower83/SpiFlashUtils/tree/master/examples/Analyze/>`__
+Sketch on your board. It is in the examples folder; however, you
+shouldn’t need to make any changes. It is a ready-to-go tool. It will
+indicate if the library has built-in support for your DEV board. If not,
+it may provide code you can copy/paste to a ``CustomVendor.ino`` file to
+handle your flash memory.
+
+Next, look at the example function
+`Outline <https://github.com/mhightower83/SpiFlashUtils/tree/master/examples/Outline/Outline.ino>`__
+to see the basic things you need to add to your project to use GPIO9 and
+GPIO10.
+
+Optionally, use the
+`Blinky <https://github.com/mhightower83/SpiFlashUtils/tree/master/examples/Blinky/Blinky.ino>`__
+example sketch to establish confidence that this method works for your
+ESP8266 board/flash. Connect an LED in series with a current limiting
+resistor to the 3.3V rail and GPIO10. The LED will light when GPIO10 is
+driven LOW. Repeat with another LED and resistor to GPIO9. The Blinky
+sketch will alternately power each LED every 1 second.
+
 Pin Name Clarifications and Terms:
 ----------------------------------
 
