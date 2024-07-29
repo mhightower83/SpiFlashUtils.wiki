@@ -15,19 +15,18 @@ with SPI Mode: “DIO” combined with ``reclaim_GPIO_9_10()``. Boards that
 support, at best, SPI Mode: “DIO” might work with
 ``reclaim_GPIO_9_10()`` as well.
 
-Quick Start, for the Impatient
-------------------------------
+Quick Start
+-----------
 
-Okay, you’re feeling lucky today. Just remember, if this doesn’t work,
-to come back and continue reading.
+If this quick approach doesn’t work, come back and continue reading.
 
 First, I suggest running the
 `Analyze <https://github.com/mhightower83/SpiFlashUtils/tree/master/examples/Analyze/>`__
 Sketch on your board. It is in the examples folder; however, you
 shouldn’t need to make any changes. It is a ready-to-go tool. It will
 indicate if the library has built-in support for your DEV board. If not,
-it may provide code you can copy/paste to a ``CustomVendor.ino`` file to
-handle your flash memory.
+it may provide code to add to your sketch as a new module. Copy/paste
+the code fragment to a new file, like ``CustomVendor.ino``.
 
 Next, look at the example function
 `Outline <https://github.com/mhightower83/SpiFlashUtils/tree/master/examples/Outline/Outline.ino>`__
@@ -41,10 +40,6 @@ ESP8266 board/flash. Connect an LED in series with a current limiting
 resistor to the 3.3V rail and GPIO10. The LED will light when GPIO10 is
 driven LOW. Repeat with another LED and resistor to GPIO9. The Blinky
 sketch will alternately power each LED every 1 second.
-
-   While testing every ESP8266 module I had, I found one that Analyze
-   failed to find a QE bit. That one also failed to work with Blinky
-   where the state of GPIO10 was read and written back to GPIO2.
 
 Pin Name Clarifications and Terms:
 ----------------------------------
@@ -195,7 +190,7 @@ For flash memory with QE or WPDis bit at BIT6:
 
    bool set_S6_QE_bit_WPDis(bool non_volatile);
 
-Example EON flash EN25Q32C, CustomeVendor.ino:
+Example EON flash EN25Q32C, CustomVendor.ino:
 
 .. code:: cpp
 
@@ -228,7 +223,7 @@ option SPI Mode: “QIO”:
 
    bool set_S9_QE_bit__16_bit_sr1_write(bool non_volatile);
 
-Example Winbond flash 25Q32FVSIG, CustomeVendor.ino:
+Example Winbond flash 25Q32FVSIG, CustomVendor.ino:
 
 .. code:: cpp
 
@@ -260,7 +255,7 @@ Register writes:
 
    bool set_S9_QE_bit__8_bit_sr2_write(bool non_volatile);
 
-Example GigaDevice flash GD25Q32C, CustomeVendor.ino:
+Example GigaDevice flash GD25Q32C, CustomVendor.ino:
 
 .. code:: cpp
 
@@ -377,21 +372,4 @@ Notes, Concerns, and Possible Complications
    XMC flash is also QE/S9. There is no substitute for testing on real
    hardware.
 
--  Each Flash Chip vendor of interest, may need individual
-   initialization code.
-
-.. raw:: html
-
-   <!--
-   ```
-   Convert to rst with:
-
-   pandoc README.md --from markdown --to rst -s -o Reclaim_GPIO_9_10.rst
-
-   This web site limits conversion per day:
-   https://cloudconvert.com/md-to-rst
-
-   Better - This one ask for donations:
-   https://www.vertopal.com/
-   ```
-   -->
+-  Some flash chips, may need individual initialization code.
