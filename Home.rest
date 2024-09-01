@@ -123,15 +123,15 @@ The NONOS SDK is prepared to handle:
 -  GigaDevice GD25Q32 and GD25Q128 support only 8-bit Write SR1 and SR2;
    however, they have the QE bit at S9. While Espressif’s NONOS_SDK has
    Quad support for GigaDevice, it is unavailable in the Arduino ESP8266
-   core, where the required IRAM is released. (See `NONOS SDK Release
-   Version 2.1.0 - Release Notes:
+   core, freeing some code to the available IRAM pool. (See `NONOS SDK
+   Release Version 2.1.0 - Release Notes:
    System.5 <https://github.com/espressif/ESP8266_NONOS_SDK/issues/8#issuecomment-302009367>`__)
 
 -  ISSI/PMC Flash with the QE/S6 BIT6 in SR1
 
 -  Macronix Flash with the QE/S6 BIT6 in SR1
 
-Based on the ``SPI Flash Mode`` found in the `Firmware Image
+Based on the ``SPI Flash Mode`` in the `Firmware Image
 Header <https://docs.espressif.com/projects/esptool/en/latest/esp8266/advanced-topics/firmware-image-format.html#file-header>`__,
 the BootROM tries to set or clear the non-volatile QE bit in the SPI
 Flash Status Register-2, using QE=1 for QIO & QOUT and QE=0 for DIO and
@@ -151,7 +151,7 @@ they work fine using DIO.
 The Winbond W25Q128JVSIQ (and others) supports the 8-bit and legacy
 16-bit writes to Status Register-1. Note older parts with *only* legacy
 16-bit Write Status Register-1 are still in the supply chain and
-shipping. And, with GigaDevice GD25Q32 (and other vendors) that only
+shipping. And, for GigaDevice GD25Q32 (and other vendors) that only
 support discrete 8-bit Write Status Registers (1 and 2), the BootROM
 initialization will fail to change the current mode.
 
@@ -212,10 +212,12 @@ for more details.
 Four common QE flash cases
 --------------------------
 
-A lot of the code in this library is for evaluating the flash memory
-once you are finished with that, all you need to recover GPIO 9 and 10
-is one of three main functions. Assuming your flash memory is not
-already supported by the built-in QE handlers.
+Much of this library’s many lines of code run the Analyze tool. Once you
+know what is needed to support recovering GPIO pins 9 and 10, your
+Sketch requires very little additional code to support this. When your
+flash memory is not in the built-in QE handler, you add a handler
+function ``spi_flash_vendor_cases()``. The Analyze tool will usually
+print a sample module that implements this function.
 
 The function ``spi_flash_vendor_cases()`` shown in the examples below is
 part of the ``reclaim_GPIO_9_10()`` call chain. See the
@@ -347,19 +349,23 @@ Example:
      return success;
    }
 
+For ``set_ ... _write(bool non_volatile)`` styled functions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 If the flash memory supports volatile Status Register bits, use
-``volatile_bit`` for the argument. Otherwise, use non_volatile_bit. A
-concern with using the ``non_volatile_bit`` is wear on the flash. For
-the cases where the BootROM cannot change the QE bit, it remains set or
-clear. Often observed with QE/S6 or the flash only supports 8-bit Status
-Register writes. The BootROM can only handle QE/S9 and 16-bit Status
-Register-1 writes.
+``volatile_bit`` for the non_volatile argument. Otherwise, use
+non_volatile_bit. A concern with using the ``non_volatile_bit`` is wear
+on the flash. For the cases where the BootROM cannot change the QE bit,
+it remains set or clear. Often observed with QE/S6 or the flash only
+supports 8-bit Status Register writes. The BootROM can only handle QE/S9
+and 16-bit Status Register-1 writes.
 
 Review and Considerations
 -------------------------
 
--  No generic solution for all modules. There are too many partially
-   compatible Flash memories in use.
+-  Out of fear of bricking a device, I avoided using a generalized
+   handler. The library requires a specific flash match before changing
+   Flash Status Register bits.
 
 -  Select a non-quad SPI Flash Mode: DIO or DOUT. For the Arduino IDE
    selection ``Tools->Board: "NodeMCU v1.0"``, DIO is internally
@@ -372,9 +378,9 @@ Review and Considerations
 -  Before taking control of these pins with ``pinMode()``, the SPI Flash
    Chip *must* be configured to ignore the /WP and /HOLD signal lines.
 
--  After reset (or boot), the /WP and /HOLD signals are actively driven.
-   When used as an input, insert a series resistor (300Ω preferably
-   greater) to limit the virtual short circuit current, which occurs
+-  Actively driven pins, /WP and /HOLD, are present after reset (or
+   boot). When used as an input, insert a series resistor (suggest 300Ω
+   minimum) to limit the virtual short circuit current, which occurs
    when connecting two opposing drivers. When booting, the ESP8266 must
    be allowed to win this conflict. Otherwise, the system will not run.
    The output rating for an ESP8266 GPIO pin is 12ma MAX. When
@@ -384,15 +390,16 @@ Review and Considerations
 -  Generously adding a series resistor may conflict with the I2C
    specification.
 
--  When used as an output, take into consideration that the output will
-   be driven high at boot time until ``pinMode()`` is called. If this
-   poses a problem, additional logic may be needed to gate these GPIO
+-  When used as an output, consider the possible issue of the pin being
+   driven high at boot time until ``pinMode()`` is called. If this poses
+   a problem, one solution is to add extra logic to gate these GPIO
    pins. (A similar issue exists with other GPIOs 0, 1, 2, 3, and 16). A
    possible option lies with GPIO15. Since GPIO15 must be LOW for the
    system to boot, use this to create a master gate signal. At reset,
-   GPIO15 will return to LOW.
+   GPIO15 will return to LOW. From ``preinit()`` or ``Setup()``, set
+   GPIO15 HIGH when ready to use noisy GPIO pins.
 
--  Not likely an issue; however, the capacitive load of the flash fhip’s
+-  While not likely an issue, the capacitive load of the flash chip’s
    /WP and /HOLD pins may need to be considered on rare occasions. Of
    the datasheet parameters COUT, CIN, and CL, only CIN is of interest.
    CIN is the capacitance contributed by a Flash pin for an input
@@ -405,7 +412,7 @@ Notes, Concerns, and Possible Complications
 -------------------------------------------
 
 -  The BootROM expects a flash chip that supports 16-bit status register
-   writes. If the flash memory does not support 16-bit SR-1, this can
+   writes. If the Flash memory does not support 16-bit SR-1, this can
    work to our advantage.
 
 -  Not all Flash chips support 16-bit status register writes. exp.
